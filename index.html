@@ -12,10 +12,21 @@
         <h1>Amic Invisible</h1>
         <div class="subtitle">❄️ Sorteig Nadalenc! ❄️</div>
         
+        <div class="seccio-config">
+            <h3>Configuració EmailJS:</h3>
+            <input type="text" id="publicKeyInput" placeholder="Public Key" aria-label="EmailJS Public Key">
+            <input type="text" id="serviceIdInput" placeholder="Service ID" aria-label="EmailJS Service ID">
+            <input type="text" id="templateIdInput" placeholder="Template ID" aria-label="EmailJS Template ID">
+        </div>
+
         <div class="seccio-input">
-            <input type="text" id="nomInput" placeholder="Nom del participant">
-            <input type="email" id="emailInput" placeholder="Email del participant">
-            <button onclick="afegirParticipant()">Afegir</button>
+            <h3>Participants:</h3>
+            <label for="nomInput" class="sr-only">Nom del participant</label>
+            <input type="text" id="nomInput" placeholder="Nom del participant" aria-label="Nom del participant" required>
+            <label for="emailInput" class="sr-only">Email del participant</label>
+            <input type="email" id="emailInput" placeholder="Email del participant" aria-label="Email del participant" required>
+            <button onclick="afegirParticipant()" aria-describedby="help-afegir">Afegir</button>
+            <div id="help-afegir" class="sr-only">Afegeix un participant a la llista</div>
         </div>
 
         <div class="llista-participants">
@@ -23,10 +34,33 @@
             <ul id="llistaParticipants"></ul>
         </div>
 
-        <button class="btn-sorteig" onclick="realitzarSorteig()">Realitzar Sorteig</button>
-        <button class="btn-sorteig btn-enviar" onclick="realitzarSorteigIEnviar()">Realitzar Sorteig i Enviar Emails</button>
+        <div class="seccio-excepcions">
+            <h3>🚫 Excepcions (Opcional):</h3>
+            <p class="excepcions-descripcio">Indica parelles que no es poden assignar entre elles</p>
+            <div class="excepcions-input">
+                <label for="excepcioPersona1" class="sr-only">Primera persona de l'excepció</label>
+                <select id="excepcioPersona1" aria-label="Primera persona">
+                    <option value="">Selecciona una persona...</option>
+                </select>
+                <span class="excepcions-separador">no pot tenir a</span>
+                <label for="excepcioPersona2" class="sr-only">Segona persona de l'excepció</label>
+                <select id="excepcioPersona2" aria-label="Segona persona">
+                    <option value="">Selecciona una persona...</option>
+                </select>
+                <button onclick="afegirExcepcio()" aria-describedby="help-excepcio">Afegir Excepció</button>
+                <div id="help-excepcio" class="sr-only">Afegeix una excepció a la llista</div>
+            </div>
+            <div class="llista-excepcions">
+                <ul id="llistaExcepcions"></ul>
+            </div>
+        </div>
 
-        <div id="resultats" class="resultats"></div>
+        <button class="btn-sorteig" onclick="realitzarSorteig()" aria-describedby="help-sorteig">Realitzar Sorteig</button>
+        <div id="help-sorteig" class="sr-only">Genera les assignacions d'amic invisible</div>
+        <button class="btn-sorteig btn-enviar" onclick="realitzarSorteigIEnviar()" aria-describedby="help-enviar">Realitzar Sorteig i Enviar Emails</button>
+        <div id="help-enviar" class="sr-only">Genera les assignacions i envia emails automàticament</div>
+
+        <div id="resultats" class="resultats" role="region" aria-live="polite" aria-label="Resultats del sorteig"></div>
     </div>
 
     <script src="script.js"></script>
