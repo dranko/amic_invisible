@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎁 Amic Invisible</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Amic Invisible</h1>
+        <div class="subtitle">❄️ Sorteig Nadalenc! ❄️</div>
+        
+        <div class="seccio-input">
+            <input type="text" id="nomInput" placeholder="Nom del participant">
+            <input type="email" id="emailInput" placeholder="Email del participant">
+            <button onclick="afegirParticipant()">Afegir</button>
+        </div>
+
+        <div class="llista-participants">
+            <h3>Participants:</h3>
+            <ul id="llistaParticipants"></ul>
+        </div>
+
+        <button class="btn-sorteig" onclick="realitzarSorteig()">Realitzar Sorteig</button>
+        <button class="btn-sorteig btn-enviar" onclick="realitzarSorteigIEnviar()">Realitzar Sorteig i Enviar Emails</button>
+
+        <div id="resultats" class="resultats"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
