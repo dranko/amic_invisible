@@ -34,6 +34,27 @@
             <ul id="llistaParticipants"></ul>
         </div>
 
+        <div class="seccio-excepcions">
+            <h3>🚫 Excepcions (Opcional):</h3>
+            <p class="excepcions-descripcio">Indica parelles que no es poden assignar entre elles</p>
+            <div class="excepcions-input">
+                <label for="excepcioPersona1" class="sr-only">Primera persona de l'excepció</label>
+                <select id="excepcioPersona1" aria-label="Primera persona">
+                    <option value="">Selecciona una persona...</option>
+                </select>
+                <span class="excepcions-separador">no pot tenir a</span>
+                <label for="excepcioPersona2" class="sr-only">Segona persona de l'excepció</label>
+                <select id="excepcioPersona2" aria-label="Segona persona">
+                    <option value="">Selecciona una persona...</option>
+                </select>
+                <button onclick="afegirExcepcio()" aria-describedby="help-excepcio">Afegir Excepció</button>
+                <div id="help-excepcio" class="sr-only">Afegeix una excepció a la llista</div>
+            </div>
+            <div class="llista-excepcions">
+                <ul id="llistaExcepcions"></ul>
+            </div>
+        </div>
+
         <button class="btn-sorteig" onclick="realitzarSorteig()" aria-describedby="help-sorteig">Realitzar Sorteig</button>
         <div id="help-sorteig" class="sr-only">Genera les assignacions d'amic invisible</div>
         <button class="btn-sorteig btn-enviar" onclick="realitzarSorteigIEnviar()" aria-describedby="help-enviar">Realitzar Sorteig i Enviar Emails</button>

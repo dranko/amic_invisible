@@ -3,12 +3,14 @@
 class AmicInvisible {
     constructor() {
         this.participantes = [];
+        this.excepciones = []; // Array de {persona1: nombre, persona2: nombre}
         this.carregarDades();
     }
     
     guardarDades() {
         try {
             localStorage.setItem('amicInvisible_participantes', JSON.stringify(this.participantes));
+            localStorage.setItem('amicInvisible_excepciones', JSON.stringify(this.excepciones));
             const config = this.getEmailJSConfig();
             if (config.publicKey || config.serviceId || config.templateId) {
                 localStorage.setItem('amicInvisible_config', JSON.stringify(config));
@@ -24,6 +26,19 @@ class AmicInvisible {
             if (participantesGuardats) {
                 this.participantes = JSON.parse(participantesGuardats);
                 this.actualitzarLlista();
+            }
+            
+            const excepcionesGuardadas = localStorage.getItem('amicInvisible_excepciones');
+            if (excepcionesGuardadas) {
+                this.excepciones = JSON.parse(excepcionesGuardadas);
+                // Actualitzar llista d'excepcions quan el DOM estigui carregat
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', () => {
+                        this.actualitzarLlistaExcepciones();
+                    });
+                } else {
+                    this.actualitzarLlistaExcepciones();
+                }
             }
             
             const configGuardada = localStorage.getItem('amicInvisible_config');
@@ -121,7 +136,12 @@ class AmicInvisible {
 
     eliminarParticipant(nom) {
         this.participantes = this.participantes.filter(p => p.nom !== nom);
+        // Eliminar excepciones que involucren aquest participant
+        this.excepciones = this.excepciones.filter(exc => 
+            exc.persona1 !== nom && exc.persona2 !== nom
+        );
         this.actualitzarLlista();
+        this.actualitzarLlistaExcepciones();
         this.guardarDades();
         document.getElementById('resultats').innerHTML = '';
     }
@@ -144,6 +164,121 @@ class AmicInvisible {
             li.appendChild(button);
             llista.appendChild(li);
         });
+        
+        // Actualitzar els selectors d'excepcions
+        this.actualitzarSelectorsExcepciones();
+    }
+    
+    actualitzarSelectorsExcepciones() {
+        const select1 = document.getElementById('excepcioPersona1');
+        const select2 = document.getElementById('excepcioPersona2');
+        
+        if (!select1 || !select2) return;
+        
+        // Guardar valors actuals
+        const valor1 = select1.value;
+        const valor2 = select2.value;
+        
+        // Netejar i omplir amb participants
+        [select1, select2].forEach(select => {
+            select.innerHTML = '<option value="">Selecciona una persona...</option>';
+            this.participantes.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p.nom;
+                option.textContent = p.nom;
+                select.appendChild(option);
+            });
+        });
+        
+        // Restaurar valors si encara existeixen
+        if (valor1 && this.participantes.some(p => p.nom === valor1)) {
+            select1.value = valor1;
+        }
+        if (valor2 && this.participantes.some(p => p.nom === valor2)) {
+            select2.value = valor2;
+        }
+    }
+    
+    actualitzarLlistaExcepciones() {
+        const llista = document.getElementById('llistaExcepcions');
+        if (!llista) return;
+        
+        llista.innerHTML = '';
+        
+        if (this.excepciones.length === 0) {
+            const li = document.createElement('li');
+            li.textContent = 'No hi ha excepcions definides';
+            li.style.color = '#999';
+            li.style.fontStyle = 'italic';
+            llista.appendChild(li);
+            return;
+        }
+        
+        this.excepciones.forEach((excepcion, index) => {
+            const li = document.createElement('li');
+            const span = document.createElement('span');
+            span.textContent = `${excepcion.persona1} 🚫 ${excepcion.persona2}`;
+            
+            const button = document.createElement('button');
+            button.className = 'btn-eliminar';
+            button.textContent = 'Eliminar';
+            button.onclick = () => this.eliminarExcepcion(index);
+            
+            li.appendChild(span);
+            li.appendChild(button);
+            llista.appendChild(li);
+        });
+    }
+    
+    afegirExcepcion() {
+        const select1 = document.getElementById('excepcioPersona1');
+        const select2 = document.getElementById('excepcioPersona2');
+        
+        if (!select1 || !select2) return;
+        
+        const persona1 = select1.value.trim();
+        const persona2 = select2.value.trim();
+        
+        if (!persona1 || !persona2) {
+            this.mostrarError('Has de seleccionar dues persones');
+            return;
+        }
+        
+        if (persona1 === persona2) {
+            this.mostrarError('Una persona no pot tenir excepció amb si mateixa');
+            return;
+        }
+        
+        // Verificar si ja existeix aquesta excepció (en qualsevol direcció)
+        const existeix = this.excepciones.some(exc => 
+            (exc.persona1 === persona1 && exc.persona2 === persona2) ||
+            (exc.persona1 === persona2 && exc.persona2 === persona1)
+        );
+        
+        if (existeix) {
+            this.mostrarError('Aquesta excepció ja existeix');
+            return;
+        }
+        
+        this.excepciones.push({ persona1, persona2 });
+        select1.value = '';
+        select2.value = '';
+        this.actualitzarLlistaExcepciones();
+        this.guardarDades();
+        this.mostrarExitMessage('Excepció afegida correctament');
+    }
+    
+    eliminarExcepcion(index) {
+        this.excepciones.splice(index, 1);
+        this.actualitzarLlistaExcepciones();
+        this.guardarDades();
+    }
+    
+    esExcepcion(persona1, persona2) {
+        return this.excepciones.some(exc => 
+            (exc.persona1 === persona1 && exc.persona2 === persona2) ||
+            (exc.persona1 === persona2 && exc.persona2 === persona1)
+        );
     }
 
     realitzarSorteig() {
@@ -155,7 +290,11 @@ class AmicInvisible {
         // Algoritme Fisher-Yates millorat
         const assignacions = this.generarAssignacions();
         if (!assignacions) {
-            this.mostrarError('No s\'ha pogut generar un sorteig vàlid');
+            if (this.excepciones.length > 0) {
+                this.mostrarError('No s\'ha pogut generar un sorteig vàlid amb les excepcions definides. Prova a reduir les excepcions.');
+            } else {
+                this.mostrarError('No s\'ha pogut generar un sorteig vàlid');
+            }
             return null;
         }
         
@@ -166,22 +305,35 @@ class AmicInvisible {
     generarAssignacions() {
         // Cas especial: només 2 participants
         if (this.participantes.length === 2) {
+            const p1 = this.participantes[0];
+            const p2 = this.participantes[1];
+            
+            // Verificar si hi ha excepció entre ells
+            if (this.esExcepcion(p1.nom, p2.nom)) {
+                return null; // No es pot fer el sorteig
+            }
+            
             return [
-                { persona: this.participantes[0], assignat: this.participantes[1] },
-                { persona: this.participantes[1], assignat: this.participantes[0] }
+                { persona: p1, assignat: p2 },
+                { persona: p2, assignat: p1 }
             ];
         }
         
-        const maxIntents = 100;
+        const maxIntents = 500; // Augmentat per tenir més possibilitats amb excepcions
         
         for (let intent = 0; intent < maxIntents; intent++) {
             const assignats = [...this.participantes];
             this.shuffleArray(assignats);
             
-            // Verificar que ningú s'assigni a si mateix
-            const valid = this.participantes.every((persona, i) => 
-                persona.nom !== assignats[i].nom
-            );
+            // Verificar que ningú s'assigni a si mateix i que es respectin les excepcions
+            const valid = this.participantes.every((persona, i) => {
+                const assignat = assignats[i];
+                // No pot ser ell mateix
+                if (persona.nom === assignat.nom) return false;
+                // No pot ser una excepció
+                if (this.esExcepcion(persona.nom, assignat.nom)) return false;
+                return true;
+            });
             
             if (valid) {
                 return this.participantes.map((persona, i) => ({
@@ -301,6 +453,10 @@ function realitzarSorteigIEnviar() {
     return app.realitzarSorteigIEnviar();
 }
 
+function afegirExcepcio() {
+    app.afegirExcepcion();
+}
+
 // Guardar configuració automàticament quan es canvia
 document.addEventListener('DOMContentLoaded', () => {
     const configInputs = ['publicKeyInput', 'serviceIdInput', 'templateIdInput'];
@@ -312,4 +468,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     });
+    
+    // Actualitzar selectors d'excepcions quan la pàgina es carrega
+    app.actualitzarSelectorsExcepciones();
 });

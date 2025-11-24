@@ -158,6 +158,89 @@ button:hover {
     align-items: center;
 }
 
+/* Secció d'excepcions */
+.seccio-excepcions {
+    background: #fff9e6;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #ffd700;
+    margin-bottom: 20px;
+}
+
+.seccio-excepcions h3 {
+    color: #555;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.excepcions-descripcio {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 15px;
+    font-style: italic;
+}
+
+.excepcions-input {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.excepcions-input select {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    background: white;
+}
+
+.excepcions-separador {
+    text-align: center;
+    color: #666;
+    font-weight: bold;
+    font-size: 14px;
+    margin: -5px 0;
+}
+
+.excepcions-input button {
+    width: 100%;
+    padding: 12px;
+    background: #ff9800;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.excepcions-input button:hover {
+    background: #e68900;
+    transform: scale(1.02);
+}
+
+.llista-excepcions {
+    margin-top: 15px;
+}
+
+.llista-excepcions ul {
+    list-style: none;
+    padding: 0;
+}
+
+.llista-excepcions li {
+    background: #fff5e6;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #ffd700;
+}
+
 .btn-eliminar {
     background: #e74c3c;
     padding: 5px 10px;
