@@ -387,7 +387,7 @@ class AmicInvisible {
                 await emailjs.send(config.serviceId, config.templateId, {
                     to_name: persona.nom,
                     to_email: persona.email,
-                    asignado_nombre: assignat.nom
+                    assignat_nom: assignat.nom
                 });
                 enviats++;
             } catch (error) {
