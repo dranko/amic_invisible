@@ -3,6 +3,43 @@
 class AmicInvisible {
     constructor() {
         this.participantes = [];
+        this.carregarDades();
+    }
+    
+    guardarDades() {
+        try {
+            localStorage.setItem('amicInvisible_participantes', JSON.stringify(this.participantes));
+            const config = this.getEmailJSConfig();
+            if (config.publicKey || config.serviceId || config.templateId) {
+                localStorage.setItem('amicInvisible_config', JSON.stringify(config));
+            }
+        } catch (e) {
+            console.warn('No s\'han pogut guardar les dades:', e);
+        }
+    }
+    
+    carregarDades() {
+        try {
+            const participantesGuardats = localStorage.getItem('amicInvisible_participantes');
+            if (participantesGuardats) {
+                this.participantes = JSON.parse(participantesGuardats);
+                this.actualitzarLlista();
+            }
+            
+            const configGuardada = localStorage.getItem('amicInvisible_config');
+            if (configGuardada) {
+                const config = JSON.parse(configGuardada);
+                const publicKeyInput = document.getElementById('publicKeyInput');
+                const serviceIdInput = document.getElementById('serviceIdInput');
+                const templateIdInput = document.getElementById('templateIdInput');
+                
+                if (publicKeyInput && config.publicKey) publicKeyInput.value = config.publicKey;
+                if (serviceIdInput && config.serviceId) serviceIdInput.value = config.serviceId;
+                if (templateIdInput && config.templateId) templateIdInput.value = config.templateId;
+            }
+        } catch (e) {
+            console.warn('No s\'han pogut carregar les dades:', e);
+        }
     }
 
     initEmailJS(publicKey) {
@@ -14,11 +51,14 @@ class AmicInvisible {
     }
 
     getEmailJSConfig() {
-        return {
+        const config = {
             publicKey: document.getElementById('publicKeyInput').value.trim(),
             serviceId: document.getElementById('serviceIdInput').value.trim(),
             templateId: document.getElementById('templateIdInput').value.trim()
         };
+        // Guardar configuració quan es canvia
+        setTimeout(() => this.guardarDades(), 100);
+        return config;
     }
 
     validarConfigEmailJS(config) {
@@ -66,16 +106,23 @@ class AmicInvisible {
             return;
         }
         
+        if (this.participantes.some(p => p.email === email)) {
+            this.mostrarError('Aquest email ja està a la llista');
+            return;
+        }
+        
         this.participantes.push({ nom: this.sanititzarText(nom), email });
         inputNom.value = '';
         inputEmail.value = '';
         this.actualitzarLlista();
+        this.guardarDades();
         this.mostrarExitMessage('Participant afegit correctament');
     }
 
     eliminarParticipant(nom) {
         this.participantes = this.participantes.filter(p => p.nom !== nom);
         this.actualitzarLlista();
+        this.guardarDades();
         document.getElementById('resultats').innerHTML = '';
     }
 
@@ -117,6 +164,14 @@ class AmicInvisible {
     }
 
     generarAssignacions() {
+        // Cas especial: només 2 participants
+        if (this.participantes.length === 2) {
+            return [
+                { persona: this.participantes[0], assignat: this.participantes[1] },
+                { persona: this.participantes[1], assignat: this.participantes[0] }
+            ];
+        }
+        
         const maxIntents = 100;
         
         for (let intent = 0; intent < maxIntents; intent++) {
@@ -219,6 +274,11 @@ class AmicInvisible {
         
         if (errors.length > 0) {
             html += `<p class="errors">❌ Errors enviant a: ${errors.join(', ')}</p>`;
+            html += `<p style="font-size: 14px; color: #666; margin-top: 10px;">Revisa la configuració EmailJS i torna a intentar-ho.</p>`;
+        }
+        
+        if (enviats === total) {
+            html += `<p style="font-size: 14px; color: #27ae60; margin-top: 10px;">✨ Tots els emails s'han enviat correctament!</p>`;
         }
         
         resultatsDiv.innerHTML = html;
@@ -240,3 +300,16 @@ function realitzarSorteig() {
 function realitzarSorteigIEnviar() {
     return app.realitzarSorteigIEnviar();
 }
+
+// Guardar configuració automàticament quan es canvia
+document.addEventListener('DOMContentLoaded', () => {
+    const configInputs = ['publicKeyInput', 'serviceIdInput', 'templateIdInput'];
+    configInputs.forEach(id => {
+        const input = document.getElementById(id);
+        if (input) {
+            input.addEventListener('input', () => {
+                app.guardarDades();
+            });
+        }
+    });
+});
