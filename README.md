@@ -1,50 +1,192 @@
-# Amic Invisible - Configuració d'EmailJS
+# 🎁 Amic Invisible - Sorteig Nadalenc
 
-## Passos per configurar l'enviament d'emails:
+Aplicació web per realitzar el sorteig de l'Amic Invisible (Secret Santa) de forma automàtica i enviar els resultats per email.
 
-### 1. Crear compte a EmailJS
-- Ves a [https://www.emailjs.com/](https://www.emailjs.com/)
-- Registra't gratis (permet 200 emails/mes)
+## 📋 Descripció
 
-### 2. Configurar el servei d'email
-- Al dashboard, ves a "Email Services"
-- Fes clic a "Add New Service"
-- Selecciona el teu proveïdor (Gmail, Outlook, etc.)
-- Connecta el teu compte d'email
-- Copia el **Service ID**
+Aquesta aplicació permet:
+- Afegir participants amb nom i email
+- Definir excepcions (per exemple: Diego no pot tenir a Núria)
+- Realitzar el sorteig de forma aleatòria garantint que ningú es tingui a si mateix
+- Enviar els resultats automàticament per email a cada participant
+- Guardar les dades localment per no perdre la informació
 
-### 3. Crear plantilla d'email
-- Ves a "Email Templates"
-- Fes clic a "Create New Template"
-- Utilitza aquesta plantilla:
+## ✨ Funcionalitats
+
+### Participants
+- ✅ Afegir participants amb nom i email
+- ✅ Validació de emails duplicats
+- ✅ Eliminar participants
+- ✅ Llista visual de tots els participants
+
+### Excepcions (Opcional)
+- ✅ Definir parelles que no es poden assignar entre elles
+- ✅ Gestió visual de les excepcions
+- ✅ Eliminació automàtica d'excepcions quan s'elimina un participant
+
+### Sorteig
+- ✅ Algoritme Fisher-Yates millorat
+- ✅ Garantia que ningú es tingui a si mateix
+- ✅ Respecte de les excepcions definides
+- ✅ Visualització dels resultats
+
+### Enviament d'Emails
+- ✅ Integració amb EmailJS
+- ✅ Enviament automàtic a tots els participants
+- ✅ Plantilla d'email personalitzada amb tema nadalenc
+- ✅ Informe d'enviament amb errors si n'hi ha
+
+### Persistència
+- ✅ Guardat automàtic en localStorage
+- ✅ Restauració automàtica al recarregar la pàgina
+- ✅ Guardat de configuració EmailJS
+
+## 🚀 Començar
+
+### Requisits
+- Navegador web modern (Chrome, Firefox, Safari, Edge)
+- Compte a [EmailJS](https://www.emailjs.com/) (gratuït, 200 emails/mes)
+
+### Instal·lació
+
+1. **Descarregar o clonar el projecte**
+   ```bash
+   git clone [url-del-repositori]
+   cd amic_invisible
+   ```
+
+2. **Obrir l'aplicació**
+   - Obre el fitxer `index.html` al teu navegador
+   - O bé, si tens un servidor local, executa:
+     ```bash
+     # Amb Python 3
+     python -m http.server 8000
+     
+     # Amb Node.js (http-server)
+     npx http-server
+     ```
+
+3. **Configurar EmailJS** (opcional, només si vols enviar emails)
+   
+   Segueix les instruccions detallades a: [`email_template_emailjs/README.md`](email_template_emailjs/README.md)
+   
+   Resum ràpid:
+   - Crea un compte a [EmailJS](https://www.emailjs.com/)
+   - Configura un servei d'email (Gmail, Outlook, etc.)
+   - Crea una plantilla d'email
+   - Introdueix les teves credencials a l'aplicació:
+     - Public Key
+     - Service ID
+     - Template ID
+
+## 📖 Ús
+
+### 1. Afegir Participants
+1. Introdueix el nom d'un participant
+2. Introdueix el seu email
+3. Fes clic a "Afegir"
+4. Repeteix per a tots els participants
+
+### 2. Definir Excepcions (Opcional)
+1. A la secció "Excepcions", selecciona la primera persona
+2. Selecciona la segona persona que no pot tenir
+3. Fes clic a "Afegir Excepció"
+4. Repeteix per a totes les excepcions necessàries
+
+**Exemple:** Si Diego no pot tenir a Núria:
+- Selecciona "Diego" al primer selector
+- Selecciona "Núria" al segon selector
+- Fes clic a "Afegir Excepció"
+
+### 3. Realitzar el Sorteig
+
+**Opció A: Només sorteig (sense enviar emails)**
+- Fes clic a "🎄 Realitzar Sorteig 🎄"
+- Veuràs els resultats a la pantalla
+
+**Opció B: Sorteig i enviar emails**
+- Assegura't d'haver configurat EmailJS
+- Fes clic a "📧 Realitzar Sorteig i Enviar Emails 🎅"
+- L'aplicació generarà el sorteig i enviarà un email a cada participant
+
+## 📁 Estructura del Projecte
 
 ```
-Assumpte: 🎁 El teu Amic Invisible
-
-Hola {{to_name}},
-
-Ja s'ha realitzat el sorteig de l'Amic Invisible!
-
-El teu amic invisible és: {{asignado_nombre}}
-
-Que gaudeixis triant el regal!
-
-Salutacions
+amic_invisible/
+├── index.html                      # Pàgina principal
+├── script.js                       # Lògica de l'aplicació
+├── styles.css                      # Estils CSS
+├── config.example.js               # Exemple de configuració (no utilitzat)
+├── README.md                       # Aquest fitxer
+└── email_template_emailjs/
+    ├── README.md                   # Instruccions detallades EmailJS
+    └── emailjs_message_template.html  # Plantilla HTML per a emails
 ```
 
-- Desa i copia el **Template ID**
+## 🛠️ Tecnologies Utilitzades
 
-### 4. Obtenir Public Key
-- Ves a "Account" → "General"
-- Copia la teva **Public Key**
+- **HTML5** - Estructura de la pàgina
+- **CSS3** - Estils i disseny responsive
+- **JavaScript (ES6+)** - Lògica de l'aplicació
+- **EmailJS** - Servei d'enviament d'emails
+- **localStorage** - Persistència de dades local
 
-### 5. Configurar a l'aplicació
-Obri el fitxer `script.js` i reemplaça:
+## 🎨 Característiques de Disseny
 
-```javascript
-const EMAILJS_PUBLIC_KEY = 'LA_TEVA_PUBLIC_KEY';      // La teva Public Key
-const EMAILJS_SERVICE_ID = 'EL_TEU_SERVICE_ID';       // El teu Service ID
-const EMAILJS_TEMPLATE_ID = 'EL_TEU_TEMPLATE_ID';     // El teu Template ID
-```
+- ✨ Interfície amb tema nadalenc
+- 📱 Disseny responsive (funciona a mòbils i tablets)
+- ♿ Accessible (suport ARIA labels)
+- 🎯 Interfície intuïtiva i fàcil d'utilitzar
 
-Llest! Ara pots utilitzar el botó "Realitzar Sorteig i Enviar Emails"
+## 🔒 Privacitat i Seguretat
+
+- ✅ Totes les dades es guarden localment al teu navegador
+- ✅ No s'envien dades a cap servidor extern (excepte EmailJS per enviar emails)
+- ✅ Els emails només es generen quan tu ho demanes
+- ✅ Pots utilitzar l'aplicació sense configurar EmailJS (només per veure resultats)
+
+## ⚠️ Limitacions
+
+- El nombre màxim d'intents per generar un sorteig vàlid és 500. Si tens moltes excepcions, pot ser que no es pugui generar un sorteig vàlid.
+- Si només hi ha 2 participants i hi ha una excepció entre ells, no es podrà fer el sorteig.
+
+## 🐛 Solució de Problemes
+
+### El sorteig no es pot generar
+- **Problema:** Tens massa excepcions definides
+- **Solució:** Redueix el nombre d'excepcions o afegeix més participants
+
+### Els emails no s'envien
+- **Problema:** Configuració EmailJS incorrecta
+- **Solució:** 
+  - Verifica que has introduït correctament Public Key, Service ID i Template ID
+  - Assegura't que la plantilla d'email utilitza les variables correctes: `{{to_name}}` i `{{assignat_nom}}`
+  - Revisa la consola del navegador per veure errors específics
+
+### Les dades no es guarden
+- **Problema:** El navegador no permet localStorage
+- **Solució:** Assegura't que el navegador permet cookies i dades locals
+
+## 📝 Notes
+
+- L'aplicació funciona completament al client (no necessita servidor)
+- Totes les dades es guarden al teu navegador
+- Si neteges les dades del navegador, perdras la informació guardada
+- Pots exportar/importar manualment les dades des de les DevTools del navegador si ho necessites
+
+## 📄 Llicència
+
+Aquest projecte és de codi obert i està disponible per a ús personal i educatiu.
+
+## 🤝 Contribucions
+
+Les contribucions són benvingudes! Si tens suggeriments o trobes errors, si us plau obre un issue o fes un pull request.
+
+## 📧 Contacte
+
+Per a preguntes o suport, si us plau obre un issue al repositori.
+
+---
+
+**Fes que el teu sorteig d'Amic Invisible sigui fàcil i divertit! 🎄🎁✨**
+

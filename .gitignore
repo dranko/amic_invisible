@@ -1,0 +1,9 @@
+# Fitxers de configuració amb credencials
+config.js
+
+# Fitxers del sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
