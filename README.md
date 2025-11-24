@@ -160,7 +160,7 @@ amic_invisible/
 - **Problema:** Configuració EmailJS incorrecta
 - **Solució:** 
   - Verifica que has introduït correctament Public Key, Service ID i Template ID
-  - Assegura't que la plantilla d'email utilitza les variables correctes: `{{to_name}}` i `{{asignado_nombre}}`
+  - Assegura't que la plantilla d'email utilitza les variables correctes: `{{to_name}}` i `{{assignat_nom}}`
   - Revisa la consola del navegador per veure errors específics
 
 ### Les dades no es guarden

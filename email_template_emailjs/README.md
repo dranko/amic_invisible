@@ -25,7 +25,7 @@ Hola {{to_name}},
 
 Ja s'ha realitzat el sorteig de l'Amic Invisible!
 
-El teu amic invisible és: {{asignado_nombre}}
+El teu amic invisible és: {{assignat_nom}}
 
 Que gaudeixis triant el regal!
 
